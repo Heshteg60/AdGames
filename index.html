@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>AdGames Hub</title>
-  <!-- Telegram WebApp SDK -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
@@ -12,11 +11,11 @@
       --surface: #121316;
       --surface-2: #1a1c21;
       --border: #262930;
-      --highlight: rgba(255, 255, 255, 0.06);
+      --highlight: rgba(255, 255, 255, 0.05);
       --text: #f5f5f7;
       --muted: #8e929c;
       --accent: #84cc16;
-      --accent-ink: #090c02;
+      --accent-ink: #0b1102;
       --shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
       --spring: cubic-bezier(0.22, 1.25, 0.36, 1);
     }
@@ -26,7 +25,7 @@
       --surface: #ffffff;
       --surface-2: #eceef2;
       --border: #dfe2e8;
-      --highlight: rgba(255, 255, 255, 0.8);
+      --highlight: rgba(255, 255, 255, 0.75);
       --text: #111318;
       --muted: #5d6470;
       --accent: #65a30d;
@@ -34,32 +33,33 @@
       --shadow: 0 12px 28px rgba(17, 19, 24, 0.08);
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
+    html.theme-switching *,
+    html.theme-switching *::before,
+    html.theme-switching *::after {
+      transition-duration: 0s !important;
     }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     body {
       margin: 0;
       min-height: 100dvh;
       background: var(--bg);
       color: var(--text);
-      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       padding: calc(14px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom));
-      transition: background 0.25s ease, color 0.25s ease;
-      overflow-x: hidden;
     }
 
     .app {
-      width: 100%;
       max-width: 520px;
+      width: 100%;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
       gap: 14px;
+      min-width: 0;
     }
 
-    /* Topbar */
     .topbar {
       display: flex;
       align-items: center;
@@ -88,11 +88,8 @@
       transition: transform 0.16s var(--spring), border-color 0.2s ease;
     }
 
-    .icon-btn:active {
-      transform: scale(0.92);
-    }
+    .icon-btn:active { transform: scale(0.92); }
 
-    /* Hero Card */
     .hero {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -106,10 +103,7 @@
       min-width: 0;
     }
 
-    .hero-text {
-      min-width: 0;
-      flex: 1;
-    }
+    .hero > div { min-width: 0; }
 
     .hero-kicker {
       font-size: 11px;
@@ -126,9 +120,6 @@
       letter-spacing: -0.02em;
       line-height: 1.2;
       font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     .hero-sub {
@@ -149,15 +140,11 @@
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
-      transition: transform 0.18s var(--spring), filter 0.2s ease;
+      transition: transform 0.18s var(--spring);
     }
 
-    .cta-btn:active {
-      transform: scale(0.93);
-      filter: brightness(0.95);
-    }
+    .cta-btn:active { transform: scale(0.93); }
 
-    /* Scroll-driven Carousel Indicator */
     .carousel-indicator {
       display: flex;
       align-items: center;
@@ -175,7 +162,6 @@
       place-items: center;
     }
 
-    /* No CSS transition on width/opacity/background so scroll drag reflects exact intermediate states */
     .dash-bar {
       width: 14px;
       height: 5px;
@@ -191,7 +177,6 @@
       opacity: 1;
     }
 
-    /* Horizontal Carousel */
     .carousel {
       display: flex;
       overflow-x: auto;
@@ -202,9 +187,7 @@
       width: 100%;
     }
 
-    .carousel::-webkit-scrollbar {
-      display: none;
-    }
+    .carousel::-webkit-scrollbar { display: none; }
 
     .page {
       flex: 0 0 100%;
@@ -217,9 +200,6 @@
     }
 
     .game-row {
-      width: 100%;
-      min-width: 0;
-      overflow: hidden;
       background: var(--surface);
       border: 1px solid var(--border);
       box-shadow: inset 0 1px 0 var(--highlight);
@@ -228,13 +208,12 @@
       display: flex;
       align-items: center;
       gap: 12px;
+      min-width: 0;
+      overflow: hidden;
       transition: border-color 0.18s ease, transform 0.16s var(--spring);
     }
 
-    .game-row.flash {
-      border-color: var(--accent);
-      transform: scale(0.99);
-    }
+    .game-row.flash { border-color: var(--accent); transform: scale(0.99); }
 
     .game-icon {
       width: 46px;
@@ -248,21 +227,8 @@
       color: var(--text);
     }
 
-    .game-meta {
-      flex: 1;
-      min-width: 0;
-      overflow: hidden;
-    }
-
-    .game-name {
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
+    .game-meta { flex: 1; min-width: 0; }
+    .game-name { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
     .game-desc {
       font-size: 12px;
       color: var(--muted);
@@ -286,11 +252,18 @@
       transition: transform 0.18s var(--spring);
     }
 
-    .play-circle:active {
-      transform: scale(0.88);
+    .play-circle:active { transform: scale(0.88); }
+
+    @media (max-width: 400px) {
+      body { padding-left: 10px; padding-right: 10px; }
+      .hero { padding: 14px; gap: 10px; }
+      .cta-btn { padding: 10px 14px; font-size: 12px; }
+      .game-row { padding: 9px 10px; gap: 9px; border-radius: 16px; }
+      .game-icon { width: 40px; height: 40px; border-radius: 12px; }
+      .game-name { font-size: 14px; }
+      .play-circle { width: 38px; height: 38px; }
     }
 
-    /* Statistics Card */
     .stats-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -324,24 +297,10 @@
       letter-spacing: -0.02em;
     }
 
-    .stat-lbl {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
+    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
-    .top-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .top-title {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      text-align: left;
-    }
+    .top-list { display: flex; flex-direction: column; gap: 6px; }
+    .top-title { font-size: 12px; font-weight: 700; color: var(--muted); text-align: left; }
 
     .top-item {
       position: relative;
@@ -364,36 +323,29 @@
       inset: 0 auto 0 0;
       width: var(--fill, 0%);
       background: color-mix(in srgb, var(--accent) 16%, transparent);
-      transition: width 0.4s var(--spring);
       pointer-events: none;
     }
 
-    .top-name {
+    .top-label {
       position: relative;
       z-index: 1;
-      flex: 1;
-      min-width: 0;
       text-align: left;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      min-width: 0;
     }
 
-    .top-time {
+    .top-val {
       position: relative;
       z-index: 1;
       flex-shrink: 0;
-      font-weight: 700;
-      text-align: right;
     }
 
-    /* Settings Bottom Sheet */
     .sheet-backdrop {
       position: fixed;
       inset: 0;
       background: rgba(0, 0, 0, 0.62);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
       opacity: 0;
       pointer-events: none;
       display: flex;
@@ -401,13 +353,10 @@
       justify-content: center;
       z-index: 40;
       padding: 12px;
-      transition: opacity 0.22s ease;
+      transition: opacity 0.2s ease;
     }
 
-    .sheet-backdrop.open {
-      opacity: 1;
-      pointer-events: auto;
-    }
+    .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
 
     .sheet {
       width: 100%;
@@ -421,12 +370,10 @@
       flex-direction: column;
       gap: 14px;
       transform: translateY(28px);
-      transition: transform 0.32s var(--spring);
+      transition: transform 0.3s var(--spring);
     }
 
-    .sheet-backdrop.open .sheet {
-      transform: translateY(0);
-    }
+    .sheet-backdrop.open .sheet { transform: translateY(0); }
 
     .sheet-row {
       display: flex;
@@ -435,7 +382,6 @@
       gap: 10px;
     }
 
-    /* Sliding Theme Switcher */
     .theme-switch {
       position: relative;
       display: grid;
@@ -446,7 +392,6 @@
       padding: 3px;
       width: 204px;
       isolation: isolate;
-      flex-shrink: 0;
     }
 
     .theme-thumb {
@@ -457,9 +402,10 @@
       width: calc(50% - 3px);
       border-radius: 11px;
       background: var(--accent);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
-      transform: translateX(calc(var(--pos, 0) * 100%));
-      transition: transform 0.38s var(--spring), background-color 0.25s ease;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+      transform: translate3d(calc(var(--pos, 0) * 100%), 0, 0);
+      will-change: transform;
+      transition: transform 0.36s var(--spring);
       z-index: 0;
     }
 
@@ -474,16 +420,9 @@
       padding: 8px 10px;
       border-radius: 11px;
       cursor: pointer;
-      transition: color 0.22s ease, transform 0.16s var(--spring);
     }
 
-    .theme-switch button:active {
-      transform: scale(0.95);
-    }
-
-    .theme-switch button.active {
-      color: var(--accent-ink);
-    }
+    .theme-switch button.active { color: var(--accent-ink); }
 
     .pill-toggle {
       border: 1px solid var(--border);
@@ -494,11 +433,6 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      transition: background-color 0.2s ease, color 0.2s ease, transform 0.16s var(--spring);
-    }
-
-    .pill-toggle:active {
-      transform: scale(0.94);
     }
 
     .pill-toggle.active {
@@ -507,19 +441,6 @@
       border-color: transparent;
     }
 
-    .theme-switching,
-    .theme-switching *,
-    .theme-switching *::before,
-    .theme-switching *::after {
-      transition-property: none !important;
-      animation-duration: 0.001ms !important;
-    }
-
-    .theme-switching .theme-thumb {
-      transition: transform 0.38s var(--spring) !important;
-    }
-
-    /* Fullscreen Game Modal */
     .game-modal {
       position: fixed;
       inset: 0;
@@ -529,9 +450,7 @@
       z-index: 60;
     }
 
-    .game-modal.open {
-      display: flex;
-    }
+    .game-modal.open { display: flex; }
 
     .game-bar {
       padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
@@ -543,95 +462,46 @@
       background: var(--surface);
     }
 
-    .game-bar-actions {
-      display: flex;
-      gap: 8px;
-    }
+    .game-bar-actions { display: flex; gap: 8px; }
 
     .game-stage {
       flex: 1;
+      position: relative;
       display: grid;
       place-items: center;
-      padding: 18px;
+      padding: 0;
       text-align: center;
+      overflow: hidden;
+    }
+
+    .game-frame {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #0b0e14;
     }
 
     .stage-box {
       max-width: 340px;
-      width: 100%;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 22px;
       padding: 22px;
+      margin: 18px;
       display: flex;
       flex-direction: column;
       gap: 10px;
       align-items: center;
     }
 
-    .muted {
-      color: var(--muted);
-      font-size: 13px;
-    }
-
-    /* Compact sizing for narrow phones */
-    @media (max-width: 400px) {
-      body {
-        padding-left: 10px;
-        padding-right: 10px;
-      }
-
-      .hero {
-        padding: 14px;
-        gap: 10px;
-      }
-
-      .hero-title {
-        font-size: 17px;
-      }
-
-      .cta-btn {
-        padding: 10px 14px;
-        font-size: 12px;
-      }
-
-      .game-row {
-        padding: 9px 10px;
-        gap: 10px;
-        border-radius: 16px;
-      }
-
-      .game-icon {
-        width: 40px;
-        height: 40px;
-        border-radius: 12px;
-      }
-
-      .game-name {
-        font-size: 14px;
-      }
-
-      .game-desc {
-        font-size: 11px;
-      }
-
-      .play-circle {
-        width: 36px;
-        height: 36px;
-      }
-
-      .theme-switch {
-        width: 172px;
-      }
-    }
+    .muted { color: var(--muted); font-size: 13px; }
   </style>
 </head>
 <body>
-  <!-- Inline SVG Icon Sprite -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="ic-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="12" cy="12" r="3"/>
-      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
     </symbol>
     <symbol id="ic-play" viewBox="0 0 24 24" fill="currentColor">
       <path d="M8 5.5v13l11-6.5-11-6.5z"/>
@@ -640,20 +510,13 @@
       <path d="M18 6 6 18M6 6l12 12"/>
     </symbol>
     <symbol id="ic-vol-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M11 5 6 9H2v6h4l5 4V5z"/>
-      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
-      <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+      <path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
     </symbol>
     <symbol id="ic-vol-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M11 5 6 9H2v6h4l5 4V5z"/>
-      <path d="m23 9-6 6"/>
-      <path d="m17 9 6 6"/>
+      <path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m23 9-6 6"/><path d="m17 9 6 6"/>
     </symbol>
     <symbol id="ic-game" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="2" y="6" width="20" height="12" rx="4"/>
-      <path d="M8 12h4M10 10v4"/>
-      <circle cx="16.5" cy="11" r="1"/>
-      <circle cx="14.5" cy="13" r="1"/>
+      <rect x="2" y="6" width="20" height="12" rx="4"/><path d="M8 12h4M10 10v4"/><circle cx="16.5" cy="11" r="1"/><circle cx="14.5" cy="13" r="1"/>
     </symbol>
   </svg>
 
@@ -689,7 +552,6 @@
     </section>
   </div>
 
-  <!-- Settings Bottom Sheet -->
   <div class="sheet-backdrop" id="settingsBackdrop">
     <div class="sheet">
       <div class="sheet-row">
@@ -713,10 +575,9 @@
     </div>
   </div>
 
-  <!-- Fullscreen Game Modal -->
   <div class="game-modal" id="gameModal">
     <div class="game-bar">
-      <div style="min-width:0;">
+      <div>
         <div id="activeGameTitle" style="font-weight:800;font-size:15px;"></div>
         <div class="muted" id="activeGameTimer" style="font-variant-numeric:tabular-nums;">0с</div>
       </div>
@@ -729,15 +590,7 @@
         </button>
       </div>
     </div>
-    <div class="game-stage">
-      <div class="stage-box">
-        <div class="game-icon" style="width:60px;height:60px;border-radius:18px;">
-          <svg width="28" height="28"><use href="#ic-game"/></svg>
-        </div>
-        <div id="activeGamePath" class="muted"></div>
-        <div class="muted">Здесь будет рендер мини-игры на Canvas. Звук управляется кнопкой сверху.</div>
-      </div>
-    </div>
+    <div class="game-stage" id="gameStage"></div>
   </div>
 
   <script>
@@ -746,7 +599,7 @@
     tg?.expand?.();
 
     const GAMES = [
-      { id: "runner", name: "Ворота ×2", desc: "Толпа бегунов и выбор множителя", path: "games/runner.html" },
+      { id: "runner", name: "Ворота ×2", desc: "Бочки, зомби, прокачка и двери", path: "games/runner.html", ready: true },
       { id: "pins", name: "Булавки", desc: "Освободи шарики без ловушек", path: "games/pins.html" },
       { id: "screws", name: "Болты", desc: "Откручивай пластины по порядку", path: "games/screws.html" },
       { id: "parking", name: "Парковка", desc: "Выведи машину из плотного ряда", path: "games/parking.html" },
@@ -770,11 +623,10 @@
 
     let state = loadState();
     let activeGameId = null;
+    let activeFrame = null;
     let sessionSeconds = 0;
     let timerId = null;
     let currentPage = 0;
-    let scrollRafId = null;
-    let themeSwitchRaf = null;
 
     function loadState() {
       try {
@@ -786,14 +638,19 @@
     }
 
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch {}
+      const snapshot = JSON.stringify(state);
+      const write = () => {
+        try { localStorage.setItem(STORAGE_KEY, snapshot); } catch {}
+      };
+      if (typeof requestIdleCallback === "function") requestIdleCallback(write, { timeout: 250 });
+      else setTimeout(write, 0);
     }
 
     function haptic(type = "light") {
       if (!state.haptic) return;
-      tg?.HapticFeedback?.impactOccurred?.(type);
+      setTimeout(() => {
+        try { tg?.HapticFeedback?.impactOccurred?.(type); } catch {}
+      }, 0);
     }
 
     function formatDuration(sec) {
@@ -805,34 +662,30 @@
       return `${h}ч ${m % 60}м`;
     }
 
-    function applyTheme() {
+    function syncThemeControls() {
+      const pos = state.theme === "light" ? 1 : 0;
+      document.getElementById("themeThumb").style.setProperty("--pos", String(pos));
+      document.querySelectorAll("[data-theme-btn]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.themeBtn === state.theme);
+      });
+      const hapticBtn = document.getElementById("toggleHaptic");
+      hapticBtn.textContent = state.haptic ? "Вкл" : "Выкл";
+      hapticBtn.classList.toggle("active", state.haptic);
+    }
+
+    function applyTheme(theme) {
+      state.theme = theme;
       const root = document.documentElement;
-      const targetTheme = state.theme;
-      const pos = targetTheme === "light" ? 1 : 0;
-
-      if (themeSwitchRaf !== null) cancelAnimationFrame(themeSwitchRaf);
       root.classList.add("theme-switching");
-
-      themeSwitchRaf = requestAnimationFrame(() => {
-        root.dataset.theme = targetTheme;
-        const thumb = document.getElementById("themeThumb");
-        if (thumb) thumb.style.setProperty("--pos", String(pos));
-
-        document.querySelectorAll("[data-theme-btn]").forEach((btn) => {
-          btn.classList.toggle("active", btn.dataset.themeBtn === targetTheme);
-        });
-
-        const hapticBtn = document.getElementById("toggleHaptic");
-        if (hapticBtn) {
-          hapticBtn.textContent = state.haptic ? "Вкл" : "Выкл";
-          hapticBtn.classList.toggle("active", state.haptic);
-        }
-
+      requestAnimationFrame(() => {
+        root.dataset.theme = theme;
+        syncThemeControls();
+        renderDashes();
         requestAnimationFrame(() => {
           root.classList.remove("theme-switching");
-          themeSwitchRaf = null;
         });
       });
+      saveState();
     }
 
     function renderHero() {
@@ -841,7 +694,7 @@
 
       if (!lastGame) {
         hero.innerHTML = `
-          <div class="hero-text">
+          <div>
             <div class="hero-kicker">Первый запуск</div>
             <div class="hero-title">Начните играть</div>
             <div class="hero-sub">Тот самый экшен из рекламы — без фейков и загрузок.</div>
@@ -851,7 +704,7 @@
         document.getElementById("heroStartBtn").onclick = () => openGame(GAMES[0].id);
       } else {
         hero.innerHTML = `
-          <div class="hero-text">
+          <div>
             <div class="hero-kicker">Продолжить</div>
             <div class="hero-title">${lastGame.name}</div>
             <div class="hero-sub">Наиграно: ${formatDuration(state.secondsByGame[lastGame.id] || 0)}</div>
@@ -877,7 +730,8 @@
       dashes.querySelectorAll("[data-page]").forEach((btn) => {
         btn.onclick = () => {
           const idx = Number(btn.dataset.page);
-          carousel.scrollTo({ left: idx * (carousel.clientWidth + 12), behavior: "smooth" });
+          const step = carousel.clientWidth + 12;
+          carousel.scrollTo({ left: idx * step, behavior: "smooth" });
           haptic("light");
         };
       });
@@ -918,24 +772,23 @@
 
     function renderDashes() {
       const carousel = document.getElementById("carousel");
+      const btns = Array.from(document.querySelectorAll("#pageDashes [data-page]"));
+      if (!btns.length) return;
       const pageWidth = Math.max(1, carousel.clientWidth + 12);
-      const progress = Math.max(0, carousel.scrollLeft / pageWidth);
+      const progress = Math.max(0, Math.min(btns.length - 1, carousel.scrollLeft / pageWidth));
       const activeIdx = Math.round(progress);
       currentPage = activeIdx;
 
-      document.querySelectorAll("#pageDashes [data-page]").forEach((btn, i) => {
+      btns.forEach((btn, i) => {
         const bar = btn.querySelector(".dash-bar");
-        const distance = Math.abs(progress - i);
-        const weight = Math.max(0, 1 - distance);
+        const weight = Math.max(0, 1 - Math.abs(progress - i));
         const width = 14 + 16 * weight;
         const opacity = 0.45 + 0.55 * weight;
-        const mixPct = (weight * 100).toFixed(1);
-
         btn.classList.toggle("active", i === activeIdx);
         if (bar) {
           bar.style.width = `${width.toFixed(2)}px`;
           bar.style.opacity = opacity.toFixed(3);
-          bar.style.backgroundColor = `color-mix(in srgb, var(--accent) ${mixPct}%, var(--border))`;
+          bar.style.backgroundColor = weight > 0.01 ? "var(--accent)" : "var(--border)";
         }
       });
     }
@@ -959,16 +812,24 @@
         return `
           <div class="top-item" style="--fill:${fill}%">
             <span class="top-bar"></span>
-            <span class="top-name">${i + 1}. ${g.name}</span>
-            <strong class="top-time">${formatDuration(g.sec)}</strong>
+            <span class="top-label">${i + 1}. ${g.name}</span>
+            <strong class="top-val">${formatDuration(g.sec)}</strong>
           </div>
         `;
       }).join("");
     }
 
+    function postMuteToFrame() {
+      if (!activeFrame?.contentWindow) return;
+      try {
+        activeFrame.contentWindow.postMessage({ type: "setMuted", muted: state.muted }, "*");
+      } catch {}
+    }
+
     function updateMuteIcon() {
       document.getElementById("muteIcon").innerHTML =
         `<use href="${state.muted ? "#ic-vol-off" : "#ic-vol-on"}"/>`;
+      postMuteToFrame();
     }
 
     function openGame(id) {
@@ -983,10 +844,31 @@
       saveState();
 
       document.getElementById("activeGameTitle").textContent = game.name;
-      document.getElementById("activeGamePath").textContent = game.path;
       document.getElementById("activeGameTimer").textContent = "0с";
-      updateMuteIcon();
 
+      const stage = document.getElementById("gameStage");
+      activeFrame = null;
+      if (game.ready) {
+        const iframe = document.createElement("iframe");
+        iframe.className = "game-frame";
+        iframe.src = game.path;
+        iframe.allow = "autoplay";
+        iframe.addEventListener("load", postMuteToFrame);
+        stage.replaceChildren(iframe);
+        activeFrame = iframe;
+      } else {
+        stage.innerHTML = `
+          <div class="stage-box">
+            <div class="game-icon" style="width:60px;height:60px;border-radius:18px;">
+              <svg width="28" height="28"><use href="#ic-game"/></svg>
+            </div>
+            <div class="muted">${game.path}</div>
+            <div class="muted">Эта игра ещё не добавлена в репозиторий.</div>
+          </div>
+        `;
+      }
+
+      updateMuteIcon();
       document.getElementById("gameModal").classList.add("open");
 
       clearInterval(timerId);
@@ -1008,6 +890,8 @@
       clearInterval(timerId);
       timerId = null;
       activeGameId = null;
+      activeFrame = null;
+      document.getElementById("gameStage").replaceChildren();
       saveState();
       document.getElementById("gameModal").classList.remove("open");
       renderHero();
@@ -1015,7 +899,7 @@
     }
 
     document.getElementById("openSettings").onclick = () => {
-      applyTheme();
+      syncThemeControls();
       document.getElementById("settingsBackdrop").classList.add("open");
     };
 
@@ -1024,16 +908,12 @@
     };
 
     document.getElementById("settingsBackdrop").onclick = (e) => {
-      if (e.target.id === "settingsBackdrop") {
-        e.currentTarget.classList.remove("open");
-      }
+      if (e.target.id === "settingsBackdrop") e.currentTarget.classList.remove("open");
     };
 
     document.querySelectorAll("[data-theme-btn]").forEach((btn) => {
       btn.onclick = () => {
-        state.theme = btn.dataset.themeBtn;
-        saveState();
-        applyTheme();
+        applyTheme(btn.dataset.themeBtn);
         haptic("light");
       };
     });
@@ -1041,7 +921,7 @@
     document.getElementById("toggleHaptic").onclick = () => {
       state.haptic = !state.haptic;
       saveState();
-      applyTheme();
+      syncThemeControls();
       haptic("light");
     };
 
@@ -1054,6 +934,7 @@
 
     document.getElementById("closeGameBtn").onclick = closeGame;
 
+    let scrollRafId = null;
     document.getElementById("carousel").addEventListener("scroll", () => {
       if (scrollRafId !== null) return;
       scrollRafId = requestAnimationFrame(() => {
@@ -1062,11 +943,10 @@
       });
     }, { passive: true });
 
-    window.addEventListener("resize", () => {
-      renderDashes();
-    }, { passive: true });
+    window.addEventListener("resize", renderDashes, { passive: true });
 
-    applyTheme();
+    document.documentElement.dataset.theme = state.theme;
+    syncThemeControls();
     renderHero();
     renderCarousel();
     renderDashes();
