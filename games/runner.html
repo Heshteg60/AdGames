@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Bridge Runner — Hardcore</title>
+  <title>Bridge Runner — Squad</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -11,13 +11,13 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #090d14;
+      background: #142238;
       font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      color: #f4f6fa;
+      color: #ffffff;
     }
     canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
-    .hud {
+    .top-hud {
       position: fixed;
       inset: calc(10px + env(safe-area-inset-top)) 10px auto 10px;
       display: flex;
@@ -25,156 +25,170 @@
       align-items: center;
       gap: 8px;
       pointer-events: none;
+      z-index: 10;
     }
-    .pill {
+    .currencies {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
       pointer-events: auto;
-      background: rgba(12, 16, 24, 0.84);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 999px;
-      padding: 7px 12px;
-      font-size: 12px;
-      font-weight: 800;
+    }
+    .cur-pill {
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+      border: 2px solid #0f172a;
+      border-radius: 12px;
+      padding: 5px 12px;
+      font-weight: 900;
+      font-size: 14px;
       font-variant-numeric: tabular-nums;
+      text-shadow: 0 2px 0 #0f172a;
       display: flex;
       align-items: center;
       gap: 8px;
     }
-    .coins { color: #facc15; }
-    .btn {
-      pointer-events: auto;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(12, 16, 24, 0.9);
-      color: #fff;
-      border-radius: 999px;
-      padding: 7px 12px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn:active { transform: scale(0.95); }
-
-    .progress-wrap {
-      position: fixed;
-      top: calc(52px + env(safe-area-inset-top));
-      left: 50%;
-      transform: translateX(-50%);
-      width: min(320px, 76vw);
-      height: 7px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.12);
-      overflow: hidden;
-      pointer-events: none;
-    }
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #84cc16, #ef4444);
-      transition: width 0.12s linear;
-    }
-
-    .overlay {
-      position: fixed;
-      inset: 0;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      background: rgba(5, 8, 13, 0.8);
-      backdrop-filter: blur(6px);
-      padding: 16px;
-    }
-    .overlay.open { display: flex; }
-    .card {
-      width: 100%;
-      max-width: 380px;
-      background: #121824;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 22px;
-      padding: 18px;
+    .top-right {
       display: flex;
-      flex-direction: column;
-      gap: 12px;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
     }
-    .card h2 { margin: 0; font-size: 20px; text-align: center; }
-    .card p { margin: 0; color: #9aa5b8; font-size: 13px; text-align: center; }
-    .wallet {
-      text-align: center;
-      font-size: 14px;
-      font-weight: 800;
-      color: #facc15;
-      background: rgba(250, 204, 21, 0.08);
-      border: 1px solid rgba(250, 204, 21, 0.24);
+    .prog-box {
+      background: rgba(15, 23, 42, 0.78);
+      border: 2px solid #0f172a;
       border-radius: 12px;
-      padding: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 800;
       font-variant-numeric: tabular-nums;
     }
-    .upgrades { display: flex; flex-direction: column; gap: 8px; }
-    .up-btn {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      width: 100%;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: #1a2232;
-      color: #f4f6fa;
-      border-radius: 14px;
-      padding: 10px 12px;
-      font-size: 13px;
-      font-weight: 700;
+    .prog-bar {
+      width: 86px;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .prog-fill {
+      height: 100%;
+      width: 0%;
+      background: #84cc16;
+    }
+    .btn {
+      border: 2px solid #0f172a;
+      background: #1e293b;
+      color: #fff;
+      border-radius: 12px;
+      padding: 8px 11px;
+      font-size: 12px;
+      font-weight: 800;
       cursor: pointer;
     }
-    .up-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .up-cost { color: #facc15; font-variant-numeric: tabular-nums; }
-    .primary {
-      border: 0;
-      border-radius: 14px;
-      padding: 12px 16px;
-      font-size: 15px;
+
+    /* Нижнее меню прокачки в стиле 4 карточек */
+    .upgrade-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 8px 8px calc(10px + env(safe-area-inset-bottom));
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0) 0%, rgba(15, 23, 42, 0.92) 26%, #0f172a 100%);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      z-index: 12;
+    }
+    .up-card {
+      border: 2px solid #0f172a;
+      border-radius: 14px 14px 10px 10px;
+      padding: 7px 5px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      cursor: pointer;
+      color: #fff;
+      text-shadow: 0 2px 0 rgba(0, 0, 0, 0.65);
+      transition: transform 0.1s ease;
+    }
+    .up-card:active:not(:disabled) { transform: translateY(2px) scale(0.97); }
+    .up-card:disabled { filter: grayscale(0.55) brightness(0.75); cursor: not-allowed; }
+    .up-card[data-k="rate"] { background: linear-gradient(180deg, #38bdf8, #0369a1); }
+    .up-card[data-k="dmg"] { background: linear-gradient(180deg, #fb7185, #be123c); }
+    .up-card[data-k="income"] { background: linear-gradient(180deg, #fbbf24, #b45309); }
+    .up-card[data-k="squad"] { background: linear-gradient(180deg, #a855f7, #6d28d9); }
+
+    .up-title { font-size: 9.5px; font-weight: 900; letter-spacing: 0.02em; white-space: nowrap; }
+    .up-lv {
+      font-size: 11px;
+      font-weight: 900;
+      background: rgba(15, 23, 42, 0.55);
+      border-radius: 6px;
+      padding: 1px 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .up-price {
+      width: 100%;
+      background: linear-gradient(180deg, #4ade80, #16a34a);
+      border: 2px solid #0f172a;
+      border-radius: 8px;
+      padding: 3px 2px;
+      font-size: 11px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+    }
+
+    .banner-btn {
+      position: fixed;
+      left: 50%;
+      bottom: calc(116px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 13;
+      border: 2px solid #0f172a;
+      border-radius: 999px;
+      padding: 10px 24px;
+      font-size: 14px;
       font-weight: 900;
       background: #84cc16;
       color: #091002;
       cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
     }
+    .banner-btn.hidden { display: none; }
   </style>
 </head>
 <body>
   <canvas id="c"></canvas>
 
-  <div class="hud">
-    <div class="pill">
-      <span id="hudWave">Оп. 1</span>
-      <span>•</span>
-      <span id="hudSquad">Юнитов: 3</span>
-      <span>•</span>
-      <span class="coins" id="hudCoins">0 🪙</span>
+  <div class="top-hud">
+    <div class="currencies">
+      <div class="cur-pill"><span id="hudCoins">0</span><span>🪙</span></div>
+      <div class="cur-pill" style="background:linear-gradient(180deg,#f472b6,#be185d)"><span id="hudGems">0</span><span>💎</span></div>
     </div>
-    <button class="btn" id="soundBtn" type="button">Звук: Вкл</button>
-  </div>
-
-  <div class="progress-wrap"><div class="progress-fill" id="progressFill"></div></div>
-
-  <div class="overlay open" id="overlay">
-    <div class="card">
-      <h2 id="ovTitle">Bridge Runner</h2>
-      <p id="ovDesc">Хардкорный забег. Бей зомби за монеты, качай базу и не дай боссу смять отряд.</p>
-      <div class="wallet" id="ovCoins">Баланс: 0 🪙</div>
-      <div class="upgrades" id="upgradesBox"></div>
-      <button class="primary" id="ovBtn" type="button">В бой</button>
+    <div class="top-right">
+      <div class="prog-box">
+        <div id="hudProgText">0%</div>
+        <div class="prog-bar"><div class="prog-fill" id="hudProgFill"></div></div>
+      </div>
+      <button class="btn" id="soundBtn" type="button">🔊</button>
     </div>
   </div>
+
+  <button class="banner-btn" id="startBtn" type="button">СТАРТ</button>
+
+  <div class="upgrade-dock" id="upgradeDock"></div>
 
   <script>
     const canvas = document.getElementById("c");
     const ctx = canvas.getContext("2d");
-    const hudWave = document.getElementById("hudWave");
-    const hudSquad = document.getElementById("hudSquad");
     const hudCoins = document.getElementById("hudCoins");
-    const progressFill = document.getElementById("progressFill");
-    const overlay = document.getElementById("overlay");
-    const ovTitle = document.getElementById("ovTitle");
-    const ovDesc = document.getElementById("ovDesc");
-    const ovCoins = document.getElementById("ovCoins");
-    const upgradesBox = document.getElementById("upgradesBox");
-    const ovBtn = document.getElementById("ovBtn");
+    const hudGems = document.getElementById("hudGems");
+    const hudProgText = document.getElementById("hudProgText");
+    const hudProgFill = document.getElementById("hudProgFill");
+    const upgradeDock = document.getElementById("upgradeDock");
+    const startBtn = document.getElementById("startBtn");
     const soundBtn = document.getElementById("soundBtn");
 
     let W = 0, H = 0, dpr = 1;
@@ -189,236 +203,234 @@
     resize();
     window.addEventListener("resize", resize);
 
-    let audioCtx = null;
-    let muted = false;
-    function beep(freq = 440, dur = 0.05, type = "triangle", gainVal = 0.05) {
+    let audioCtx = null, muted = false;
+    function beep(freq, dur, type = "triangle", gainVal = 0.04) {
       if (muted) return;
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.value = freq;
-        gain.gain.value = gainVal;
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + dur);
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = type; o.frequency.value = freq; g.gain.value = gainVal;
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(); o.stop(audioCtx.currentTime + dur);
       } catch {}
     }
-    function syncSoundBtn() { soundBtn.textContent = muted ? "Звук: Выкл" : "Звук: Вкл"; }
-    soundBtn.onclick = () => { muted = !muted; syncSoundBtn(); };
+    soundBtn.onclick = () => { muted = !muted; soundBtn.textContent = muted ? "🔇" : "🔊"; };
     window.addEventListener("message", (e) => {
-      if (e.data?.type === "setMuted") { muted = Boolean(e.data.muted); syncSoundBtn(); }
+      if (e.data?.type === "setMuted") { muted = Boolean(e.data.muted); soundBtn.textContent = muted ? "🔇" : "🔊"; }
     });
 
-    const SAVE_KEY = "bridge_runner_hardcore_v1";
+    const SAVE_KEY = "bridge_runner_squad_v1";
     const meta = loadMeta();
     function loadMeta() {
       try {
         const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || "{}");
         return {
-          coins: Number(raw.coins) || 0,
-          dmgLv: Number(raw.dmgLv) || 1,
-          squadLv: Number(raw.squadLv) || 1,
+          coins: Number(raw.coins) || 120,
+          gems: Number(raw.gems) || 1,
           rateLv: Number(raw.rateLv) || 1,
-          maxWave: Number(raw.maxWave) || 1
+          dmgLv: Number(raw.dmgLv) || 1,
+          incomeLv: Number(raw.incomeLv) || 1,
+          squadLv: Number(raw.squadLv) || 1,
+          stage: Number(raw.stage) || 1
         };
       } catch {
-        return { coins: 0, dmgLv: 1, squadLv: 1, rateLv: 1, maxWave: 1 };
+        return { coins: 120, gems: 1, rateLv: 1, dmgLv: 1, incomeLv: 1, squadLv: 1, stage: 1 };
       }
     }
     function saveMeta() {
       try { localStorage.setItem(SAVE_KEY, JSON.stringify(meta)); } catch {}
     }
 
-    function upgradeCost(lv, base) { return Math.round(base * Math.pow(1.55, lv - 1)); }
-
-    const TRACK_LENGTH = 5600;
-    const state = {
-      running: false,
-      wave: 1,
-      squad: 3,
-      runCoins: 0,
-      weaponTier: 1, // 1: винтовка, 2: автомат, 3: тяжёлый пулемёт (редко и на время)
-      weaponTimer: 0,
-      playerX: 0.5,
-      targetX: 0.5,
-      fireCd: 0,
-      distance: 0,
-      spawnCd: 0.4,
-      boss: null,
-      bossSpawned: false,
-      bullets: [],
-      barrels: [],
-      gates: [],
-      zombies: [],
-      coinDrops: [],
-      particles: [],
-      popups: [],
-      shake: 0
-    };
-
-    function bridgeBounds() {
-      const pad = Math.max(18, W * 0.1);
-      return { left: pad, right: W - pad, width: W - pad * 2 };
+    function costFor(key) {
+      const bases = { rateLv: 30, dmgLv: 35, incomeLv: 40, squadLv: 55 };
+      return Math.round(bases[key] * Math.pow(1.48, meta[key] - 1));
     }
 
-    function renderUpgrades() {
-      ovCoins.textContent = `Баланс: ${meta.coins} 🪙`;
-      const defs = [
-        { key: "dmgLv", label: `Урон (Lv.${meta.dmgLv})`, base: 35 },
-        { key: "squadLv", label: `Старт отряда (Lv.${meta.squadLv})`, base: 45 },
-        { key: "rateLv", label: `Темп огня (Lv.${meta.rateLv})`, base: 40 }
+    function renderDock() {
+      const items = [
+        { k: "rate", key: "rateLv", title: "СКОРОСТРЕЛЬНОСТЬ", lv: meta.rateLv },
+        { k: "dmg", key: "dmgLv", title: "УРОН", lv: meta.dmgLv },
+        { k: "income", key: "incomeLv", title: "ДОХОД", lv: meta.incomeLv },
+        { k: "squad", key: "squadLv", title: "БОЕЦ", lv: meta.squadLv }
       ];
-      upgradesBox.innerHTML = defs.map((d) => {
-        const cost = upgradeCost(meta[d.key], d.base);
-        return `<button class="up-btn" data-up="${d.key}" ${meta.coins < cost ? "disabled" : ""}>
-          <span>${d.label}</span><span class="up-cost">${cost} 🪙</span>
-        </button>`;
+      upgradeDock.innerHTML = items.map((it) => {
+        const price = costFor(it.key);
+        const can = meta.coins >= price;
+        return `
+          <button class="up-card" data-k="${it.k}" data-key="${it.key}" ${can ? "" : "disabled"}>
+            <div class="up-title">${it.title}</div>
+            <div class="up-lv">Ур. ${it.lv}</div>
+            <div class="up-price">${price}</div>
+          </button>
+        `;
       }).join("");
-      upgradesBox.querySelectorAll("[data-up]").forEach((btn) => {
+      upgradeDock.querySelectorAll(".up-card").forEach((btn) => {
         btn.onclick = () => {
-          const k = btn.dataset.up;
-          const base = defs.find((x) => x.key === k).base;
-          const cost = upgradeCost(meta[k], base);
-          if (meta.coins < cost) return;
-          meta.coins -= cost;
-          meta[k] += 1;
+          const key = btn.dataset.key;
+          const price = costFor(key);
+          if (meta.coins < price) return;
+          meta.coins -= price;
+          meta[key] += 1;
           saveMeta();
-          beep(640, 0.08, "triangle", 0.06);
-          renderUpgrades();
+          beep(680, 0.07, "triangle", 0.05);
+          updateHud();
+          renderDock();
         };
       });
     }
 
-    function startWave(waveNum) {
-      state.wave = waveNum;
-      state.squad = 2 + meta.squadLv;
-      state.runCoins = 0;
-      state.weaponTier = 1;
-      state.weaponTimer = 0;
-      state.playerX = 0.5;
-      state.targetX = 0.5;
-      state.fireCd = 0;
-      state.distance = 0;
-      state.spawnCd = 0.35;
-      state.boss = null;
-      state.bossSpawned = false;
-      state.bullets = [];
-      state.barrels = [];
-      state.gates = [];
-      state.zombies = [];
-      state.coinDrops = [];
-      state.particles = [];
-      state.popups = [];
-      state.shake = 0;
-      updateHud();
+    const TRACK_LEN = 3800;
+    const game = {
+      running: false,
+      scroll: 0,
+      roadOffset: 0,
+      playerX: 0.5,
+      targetX: 0.5,
+      squadCount: 4,
+      fireCd: 0,
+      blocked: false,
+      statusText: "",
+      bullets: [],
+      entities: [],
+      coinsFx: [],
+      popups: []
+    };
+
+    function buildTrack() {
+      game.scroll = 0;
+      game.squadCount = 3 + meta.squadLv;
+      game.blocked = false;
+      game.statusText = "";
+      game.bullets = [];
+      game.coinsFx = [];
+      game.popups = [];
+      game.entities = [];
+
+      const scale = 1 + (meta.stage - 1) * 0.45;
+      let dist = 520;
+      while (dist < TRACK_LEN - 650) {
+        const roll = Math.random();
+        if (roll < 0.32) {
+          // Ворота
+          const goodOps = [
+            { label: "×2", fn: (n) => n * 2, good: true },
+            { label: "+6", fn: (n) => n + 6, good: true }
+          ];
+          const badOps = [
+            { label: "-3", fn: (n) => Math.max(0, n - 3), good: false },
+            { label: "×0.8", fn: (n) => Math.max(0, Math.floor(n * 0.8)), good: false }
+          ];
+          const leftGood = Math.random() < 0.5;
+          const L = leftGood ? goodOps[Math.floor(Math.random() * goodOps.length)] : badOps[Math.floor(Math.random() * badOps.length)];
+          const R = !leftGood ? goodOps[Math.floor(Math.random() * goodOps.length)] : badOps[Math.floor(Math.random() * badOps.length)];
+          game.entities.push({ type: "gate", dist, left: { ...L, used: false }, right: { ...R, used: false } });
+          dist += 460;
+        } else if (roll < 0.62) {
+          // Бочки-награды (можно пробить или пройти мимо, но они дают монеты/буст)
+          const lanes = [0.24, 0.5, 0.76];
+          for (const lane of lanes) {
+            if (Math.random() < 0.72) {
+              const hp = Math.round((80 + Math.random() * 140) * scale);
+              game.entities.push({ type: "barrel", lane, dist: dist + (Math.random() - 0.5) * 60, hp, maxHp: hp, reward: Math.random() < 0.25 ? "gem" : "coin" });
+            }
+          }
+          dist += 420;
+        } else {
+          // Строй зомби / скелетов в конусах — ОБЯЗАТЕЛЬНО уничтожить, иначе блокируют проход
+          const rows = 3 + Math.min(2, Math.floor(meta.stage / 2));
+          const cols = 5;
+          const isCone = Math.random() < 0.45;
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              const lane = 0.18 + (c / (cols - 1)) * 0.64;
+              const hp = Math.round((isCone ? 52 : 34) * scale);
+              game.entities.push({
+                type: "zombie",
+                lane,
+                baseLane: lane,
+                dist: dist + r * 58,
+                advance: 0,
+                hp,
+                maxHp: hp,
+                isCone,
+                blocking: true
+              });
+            }
+          }
+          dist += 560;
+        }
+      }
+
+      // Босс в конце — обязательно уничтожить
+      game.entities.push({
+        type: "boss",
+        lane: 0.5,
+        dist: TRACK_LEN,
+        advance: 0,
+        hp: Math.round(1150 * scale),
+        maxHp: Math.round(1150 * scale),
+        blocking: true
+      });
     }
 
     function updateHud() {
-      hudWave.textContent = `Оп. ${state.wave}`;
-      hudSquad.textContent = `Юнитов: ${Math.max(0, Math.floor(state.squad))}`;
-      hudCoins.textContent = `${meta.coins} 🪙`;
-      progressFill.style.width = `${Math.min(100, (state.distance / TRACK_LENGTH) * 100)}%`;
+      hudCoins.textContent = String(Math.floor(meta.coins));
+      hudGems.textContent = String(meta.gems);
+      const pct = Math.min(100, Math.round((game.scroll / TRACK_LEN) * 100));
+      hudProgText.textContent = `${pct}%`;
+      hudProgFill.style.width = `${pct}%`;
     }
 
     function addPopup(x, y, text, color) {
-      state.popups.push({ x, y, text, color, life: 0.85 });
-    }
-    function addParticles(x, y, color, n = 10) {
-      for (let i = 0; i < n; i++) {
-        const a = Math.random() * Math.PI * 2;
-        const sp = 55 + Math.random() * 190;
-        state.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 2.5 + Math.random() * 3.5, color, life: 0.45 + Math.random() * 0.25 });
-      }
+      game.popups.push({ x, y, text, color, life: 0.75 });
     }
 
-    function spawnGates() {
-      const b = bridgeBounds();
-      const half = b.width / 2;
-      const pool = [
-        { label: "×2", fn: (n) => n * 2, good: true },
-        { label: "+5", fn: (n) => n + 5, good: true },
-        { label: "-6", fn: (n) => Math.max(0, n - 6), good: false },
-        { label: "÷2", fn: (n) => Math.max(0, Math.floor(n / 2)), good: false }
-      ];
-      const l = pool[Math.floor(Math.random() * pool.length)];
-      const r = pool[Math.floor(Math.random() * pool.length)];
-      state.gates.push({ y: -76, h: 56, left: { x: b.left, w: half, ...l, used: false }, right: { x: b.left + half, w: half, ...r, used: false } });
+    function setPointer(clientX) {
+      const pad = W * 0.14;
+      const norm = (clientX - pad) / Math.max(1, W - pad * 2);
+      game.targetX = Math.max(0.14, Math.min(0.86, norm));
     }
-
-    function spawnBarrels() {
-      const b = bridgeBounds();
-      const count = Math.random() < 0.65 ? 2 : 1;
-      for (let i = 0; i < count; i++) {
-        const lane = count === 1 ? Math.floor(Math.random() * 2) : i;
-        const x = b.left + (b.width / 2) * (lane + 0.5);
-        const hp = Math.round((48 + state.wave * 28) * (0.85 + Math.random() * 0.6));
-        const kindRoll = Math.random();
-        const kind = kindRoll < 0.55 ? "coins" : kindRoll < 0.85 ? "rifle" : "heavy";
-        state.barrels.push({ x, y: -48, r: 30, hp, maxHp: hp, kind });
-      }
-    }
-
-    function spawnZombieGroup() {
-      const b = bridgeBounds();
-      const n = 4 + Math.min(8, state.wave * 2);
-      for (let i = 0; i < n; i++) {
-        const x = b.left + 26 + Math.random() * (b.width - 52);
-        const y = -28 - i * 32;
-        const hp = 26 + state.wave * 14;
-        state.zombies.push({ x, y, r: 16, hp, maxHp: hp, speed: 58 + state.wave * 7, coins: 3 + state.wave, phase: Math.random() * 6 });
-      }
-    }
-
-    function spawnBoss() {
-      const hp = 680 + state.wave * 420;
-      state.boss = {
-        x: W * 0.5,
-        y: -90,
-        r: 54,
-        hp,
-        maxHp: hp,
-        speed: 44 + state.wave * 4,
-        atkCd: 1.2,
-        phase: 0
-      };
-    }
-
-    function setPointerX(clientX) {
-      const b = bridgeBounds();
-      state.targetX = Math.max(0.08, Math.min(0.92, (clientX - b.left) / b.width));
-    }
-    canvas.addEventListener("pointerdown", (e) => { if (state.running) setPointerX(e.clientX); });
+    canvas.addEventListener("pointerdown", (e) => { if (game.running) setPointer(e.clientX); });
     canvas.addEventListener("pointermove", (e) => {
-      if (!state.running || (e.pointerType === "mouse" && e.buttons === 0)) return;
-      setPointerX(e.clientX);
+      if (!game.running || (e.pointerType === "mouse" && e.buttons === 0)) return;
+      setPointer(e.clientX);
     });
 
-    const keys = {};
-    window.addEventListener("keydown", (e) => { keys[e.key.toLowerCase()] = true; });
-    window.addEventListener("keyup", (e) => { keys[e.key.toLowerCase()] = false; });
+    startBtn.onclick = () => {
+      startBtn.classList.add("hidden");
+      buildTrack();
+      game.running = true;
+      beep(540, 0.08, "sine", 0.05);
+    };
 
-    function finishRun(win, reason) {
-      state.running = false;
-      if (win && state.wave >= meta.maxWave) meta.maxWave = state.wave + 1;
+    function endGame(win, msg) {
+      game.running = false;
+      game.statusText = msg;
+      if (win) {
+        meta.gems += 1;
+        meta.stage += 1;
+      }
       saveMeta();
-      renderUpgrades();
-      overlay.classList.add("open");
-      ovTitle.textContent = win ? `Операция ${state.wave} зачищена` : "Отряд уничтожен";
-      ovDesc.textContent = `${reason} Собрано за забег: ${state.runCoins} 🪙`;
-      ovBtn.textContent = win ? `Следующая (Оп. ${state.wave + 1})` : "Повторить операцию";
-      ovBtn.dataset.mode = win ? "next" : "retry";
+      renderDock();
+      updateHud();
+      startBtn.textContent = win ? `ЭТАП ${meta.stage}` : "ПОВТОР";
+      startBtn.classList.remove("hidden");
     }
 
-    ovBtn.onclick = () => {
-      overlay.classList.remove("open");
-      const nextW = ovBtn.dataset.mode === "next" ? state.wave + 1 : state.wave;
-      startWave(nextW);
-      state.running = true;
-      beep(520, 0.09, "sine", 0.06);
-    };
+    // Проекция дистанции в псевдо-3D координаты экрана
+    function project(lane, relDist) {
+      const horizonY = H * 0.24;
+      const playerY = H * 0.74;
+      const t = Math.max(0, Math.min(1.15, 1 - relDist / 780));
+      const p = Math.pow(t, 1.55);
+      const y = horizonY + (playerY - horizonY) * p;
+      const roadHalf = (W * 0.18) + (W * 0.36) * p;
+      const centerX = W * 0.5;
+      const x = centerX + (lane - 0.5) * 2 * roadHalf;
+      const scale = 0.28 + 0.85 * p;
+      return { x, y, scale, p };
+    }
 
     let last = performance.now();
     function loop(now) {
@@ -430,377 +442,286 @@
     }
 
     function update(dt) {
-      const b = bridgeBounds();
-      const playerY = H - 134;
-      const px = b.left + state.playerX * b.width;
+      const incomeMult = 1 + (meta.incomeLv - 1) * 0.22;
+      const dmg = (5 + meta.dmgLv * 3.4) * (1 + game.squadCount * 0.08);
+      const fireInterval = Math.max(0.11, 0.36 / (1 + (meta.rateLv - 1) * 0.15));
 
-      if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 28);
+      if (game.running) {
+        game.playerX += (game.targetX - game.playerX) * Math.min(1, dt * 14);
 
-      if (state.running) {
-        if (keys["arrowleft"] || keys["a"]) state.targetX = Math.max(0.08, state.targetX - dt * 1.15);
-        if (keys["arrowright"] || keys["d"]) state.targetX = Math.min(0.92, state.targetX + dt * 1.15);
-        state.playerX += (state.targetX - state.playerX) * Math.min(1, dt * 15);
-
-        if (state.weaponTimer > 0) {
-          state.weaponTimer -= dt;
-          if (state.weaponTimer <= 0) state.weaponTier = 1;
+        // Проверяем, не упёрся ли отряд в блокирующих зомби/босса
+        let blockingDist = Infinity;
+        for (const e of game.entities) {
+          if (!e.blocking || e.hp <= 0) continue;
+          const rel = e.dist - (e.advance || 0) - game.scroll;
+          if (rel < blockingDist) blockingDist = rel;
         }
+        game.blocked = blockingDist < 95;
 
-        const rateMult = 1 + (meta.rateLv - 1) * 0.14;
-        const baseCd = state.weaponTier === 3 ? 0.11 : state.weaponTier === 2 ? 0.2 : 0.34;
-        state.fireCd -= dt * rateMult;
-        if (state.fireCd <= 0) {
-          state.fireCd = baseCd;
-          const dmg = (6 + meta.dmgLv * 3.5 + state.squad * 0.35) * (state.weaponTier === 3 ? 1.4 : 1);
-          state.bullets.push({ x: px, y: playerY - 26, vy: -690, dmg, color: state.weaponTier === 3 ? "#f97316" : "#fde047" });
-          if (state.weaponTier >= 2) {
-            state.bullets.push({ x: px - 15, y: playerY - 18, vy: -680, dmg: dmg * 0.75, color: "#84cc16" });
-            state.bullets.push({ x: px + 15, y: playerY - 18, vy: -680, dmg: dmg * 0.75, color: "#84cc16" });
+        const mapSpeed = game.blocked ? 0 : 210;
+        game.scroll += mapSpeed * dt;
+        game.roadOffset = (game.roadOffset + mapSpeed * dt) % 80;
+
+        // Зомби шагают каждый со своего места к отряду
+        for (const e of game.entities) {
+          if (e.type !== "zombie" && e.type !== "boss") continue;
+          if (e.hp <= 0) continue;
+          const rel = e.dist - (e.advance || 0) - game.scroll;
+          if (rel < 680) {
+            e.advance = (e.advance || 0) + (e.type === "boss" ? 38 : 66) * dt;
           }
-          beep(460 + state.weaponTier * 90, 0.025, "square", 0.015);
-        }
-
-        const scrollSpeed = 126 + state.wave * 8;
-        if (!state.bossSpawned) {
-          state.distance += scrollSpeed * dt;
-          state.spawnCd -= dt;
-          if (state.distance >= TRACK_LENGTH) {
-            state.bossSpawned = true;
-            spawnBoss();
-          } else if (state.spawnCd <= 0) {
-            const r = Math.random();
-            if (r < 0.36) spawnBarrels();
-            else if (r < 0.62) spawnGates();
-            else spawnZombieGroup();
-            state.spawnCd = Math.max(0.85, 1.48 - state.wave * 0.05);
-          }
-        }
-
-        // Пули
-        for (let i = state.bullets.length - 1; i >= 0; i--) {
-          const bl = state.bullets[i];
-          bl.y += bl.vy * dt;
-          if (bl.y < -30) { state.bullets.splice(i, 1); continue; }
-
-          let hit = false;
-          for (let j = state.barrels.length - 1; j >= 0; j--) {
-            const br = state.barrels[j];
-            if (Math.hypot(bl.x - br.x, bl.y - br.y) < br.r + 6) {
-              br.hp -= bl.dmg;
-              hit = true;
-              if (br.hp <= 0) {
-                addParticles(br.x, br.y, "#d97706", 14);
-                if (br.kind === "heavy") {
-                  state.weaponTier = 3;
-                  state.weaponTimer = 5.5;
-                  addPopup(br.x, br.y, "ПУЛЕМЁТ 5.5с", "#f97316");
-                } else if (br.kind === "rifle") {
-                  state.weaponTier = Math.max(state.weaponTier, 2);
-                  state.weaponTimer = Math.max(state.weaponTimer, 7);
-                  addPopup(br.x, br.y, "АВТОМАТ", "#84cc16");
-                } else {
-                  const gain = 12 + state.wave * 5;
-                  meta.coins += gain;
-                  state.runCoins += gain;
-                  addPopup(br.x, br.y, `+${gain} 🪙`, "#facc15");
-                }
-                beep(280, 0.08, "triangle", 0.05);
-                state.barrels.splice(j, 1);
-              }
-              break;
-            }
-          }
-          if (hit) { state.bullets.splice(i, 1); continue; }
-
-          for (let j = state.zombies.length - 1; j >= 0; j--) {
-            const z = state.zombies[j];
-            if (Math.hypot(bl.x - z.x, bl.y - z.y) < z.r + 7) {
-              z.hp -= bl.dmg;
-              hit = true;
-              if (z.hp <= 0) {
-                addParticles(z.x, z.y, "#65a30d", 9);
-                state.coinDrops.push({ x: z.x, y: z.y, vy: 90, val: z.coins });
-                state.zombies.splice(j, 1);
-              }
-              break;
-            }
-          }
-          if (hit) { state.bullets.splice(i, 1); continue; }
-
-          if (state.boss && Math.hypot(bl.x - state.boss.x, bl.y - state.boss.y) < state.boss.r + 8) {
-            state.boss.hp -= bl.dmg;
-            hit = true;
-            addParticles(bl.x, bl.y - 8, "#ef4444", 3);
-            if (state.boss.hp <= 0) {
-              const bonus = 80 + state.wave * 40;
-              meta.coins += bonus;
-              state.runCoins += bonus;
-              addParticles(state.boss.x, state.boss.y, "#facc15", 34);
-              finishRun(true, `Босс повержен (+${bonus} 🪙)!`);
+          const nowRel = e.dist - e.advance - game.scroll;
+          if (nowRel <= 24) {
+            const loss = e.type === "boss" ? 6 : 1;
+            game.squadCount -= loss;
+            e.hp = 0;
+            addPopup(W * 0.5, H * 0.66, `-${loss}`, "#fb7185");
+            beep(160, 0.1, "sawtooth", 0.05);
+            if (game.squadCount <= 0) {
+              game.squadCount = 0;
+              endGame(false, "Отряд пал");
               return;
             }
           }
-          if (hit) state.bullets.splice(i, 1);
         }
 
-        // Бочки
-        for (let i = state.barrels.length - 1; i >= 0; i--) {
-          const br = state.barrels[i];
-          br.y += scrollSpeed * dt;
-          if (Math.hypot(px - br.x, playerY - br.y) < br.r + 16) {
-            state.squad -= 3;
-            state.shake = 8;
-            addPopup(br.x, br.y, "-3", "#ef4444");
-            state.barrels.splice(i, 1);
-            if (state.squad <= 0) { finishRun(false, "Бочка раздавила отряд."); return; }
-            continue;
-          }
-          if (br.y > H + 70) state.barrels.splice(i, 1);
-        }
-
-        // Ворота
-        for (let i = state.gates.length - 1; i >= 0; i--) {
-          const g = state.gates[i];
-          g.y += scrollSpeed * dt;
-          if (g.y + g.h > playerY - 14 && g.y < playerY + 18) {
-            const side = px < b.left + b.width / 2 ? g.left : g.right;
+        // Проверка ворот
+        for (const e of game.entities) {
+          if (e.type !== "gate") continue;
+          const rel = e.dist - game.scroll;
+          if (rel <= 18 && rel >= -30) {
+            const side = game.playerX < 0.5 ? e.left : e.right;
             if (!side.used) {
               side.used = true;
-              state.squad = Math.max(0, Math.floor(side.fn(state.squad)));
-              addPopup(px, playerY - 36, side.label, side.good ? "#84cc16" : "#f87171");
-              if (state.squad <= 0) { finishRun(false, "Ворота обнулили отряд."); return; }
+              game.squadCount = Math.max(0, Math.floor(side.fn(game.squadCount)));
+              addPopup(W * 0.5, H * 0.62, side.label, side.good ? "#4ade80" : "#fb7185");
+              beep(side.good ? 720 : 210, 0.09, "sine", 0.05);
+              if (game.squadCount <= 0) {
+                endGame(false, "Ворота обнулили отряд");
+                return;
+              }
             }
           }
-          if (g.y > H + 90) state.gates.splice(i, 1);
         }
 
-        // Зомби
-        for (let i = state.zombies.length - 1; i >= 0; i--) {
-          const z = state.zombies[i];
-          z.phase += dt * 7;
-          z.y += (scrollSpeed * 0.52 + z.speed) * dt;
-          z.x += (px - z.x) * Math.min(1, dt * 1.15);
-          if (Math.hypot(px - z.x, playerY - z.y) < z.r + 18) {
-            state.squad -= 2;
-            state.shake = 6;
-            addPopup(px, playerY - 24, "-2", "#ef4444");
-            state.zombies.splice(i, 1);
-            if (state.squad <= 0) { finishRun(false, "Зомби прорвали строй."); return; }
-            continue;
+        // Автострельба отряда
+        game.fireCd -= dt;
+        if (game.fireCd <= 0) {
+          game.fireCd = fireInterval;
+          const shots = Math.min(5, 1 + Math.floor(game.squadCount / 5));
+          for (let i = 0; i < shots; i++) {
+            const spread = (i - (shots - 1) / 2) * 0.04;
+            game.bullets.push({ lane: game.playerX + spread, dist: game.scroll + 30, speed: 920, dmg });
           }
-          if (z.y > H + 70) state.zombies.splice(i, 1);
+          beep(520, 0.025, "square", 0.015);
         }
 
-        // Монеты с зомби
-        for (let i = state.coinDrops.length - 1; i >= 0; i--) {
-          const c = state.coinDrops[i];
-          c.y += c.vy * dt;
-          c.x += (px - c.x) * Math.min(1, dt * 4);
-          if (Math.hypot(px - c.x, playerY - c.y) < 34) {
-            meta.coins += c.val;
-            state.runCoins += c.val;
-            beep(880, 0.04, "sine", 0.03);
-            state.coinDrops.splice(i, 1);
-            continue;
+        // Движение пуль и попадания
+        for (let i = game.bullets.length - 1; i >= 0; i--) {
+          const b = game.bullets[i];
+          b.dist += b.speed * dt;
+          if (b.dist - game.scroll > 760) { game.bullets.splice(i, 1); continue; }
+
+          let hit = false;
+          for (const e of game.entities) {
+            if (e.type === "gate" || e.hp <= 0) continue;
+            const eDist = e.dist - (e.advance || 0);
+            if (Math.abs(b.dist - eDist) < 34 && Math.abs(b.lane - e.lane) < (e.type === "boss" ? 0.36 : 0.14)) {
+              e.hp -= b.dmg;
+              hit = true;
+              if (e.hp <= 0) {
+                const gain = Math.round((e.type === "boss" ? 120 : e.type === "barrel" ? 18 : 6) * incomeMult);
+                meta.coins += gain;
+                if (e.type === "barrel" && e.reward === "gem") meta.gems += 1;
+                game.coinsFx.push({ x: W * (0.25 + e.lane * 0.5), y: H * 0.52, vy: -95, text: `+${gain}` });
+                beep(e.type === "boss" ? 200 : 420, 0.07, "triangle", 0.04);
+              }
+              break;
+            }
           }
-          if (c.y > H + 40) state.coinDrops.splice(i, 1);
+          if (hit) game.bullets.splice(i, 1);
         }
 
-        // Босс (с жёстким столкновением и завершением забега)
-        if (state.boss) {
-          const boss = state.boss;
-          boss.phase += dt * 3.5;
-          const stopY = H * 0.34;
-          if (boss.y < stopY) boss.y += boss.speed * dt;
-          boss.x += Math.sin(boss.phase) * 85 * dt;
-          boss.x = Math.max(b.left + boss.r, Math.min(b.right - boss.r, boss.x));
-
-          boss.atkCd -= dt;
-          if (boss.atkCd <= 0) {
-            boss.atkCd = 1.65;
-            const loss = 3 + Math.floor(state.wave * 0.8);
-            state.squad -= loss;
-            state.shake = 12;
-            addPopup(px, playerY - 40, `УДАР БОССА -${loss}`, "#ef4444");
-            beep(130, 0.16, "sawtooth", 0.07);
-            if (state.squad <= 0) { finishRun(false, "Босс раздавил отряд."); return; }
-          }
+        // Проверка победы над боссом
+        const boss = game.entities.find((e) => e.type === "boss");
+        if (boss && boss.hp <= 0) {
+          endGame(true, "Босс повержен!");
+          return;
         }
 
         updateHud();
+        renderDock();
       }
 
-      for (let i = state.particles.length - 1; i >= 0; i--) {
-        const p = state.particles[i];
-        p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
-        if (p.life <= 0) state.particles.splice(i, 1);
+      for (let i = game.coinsFx.length - 1; i >= 0; i--) {
+        const c = game.coinsFx[i];
+        c.y += c.vy * dt; c.vy *= 0.94; c.life = (c.life ?? 0.8) - dt;
+        if (c.life <= 0) game.coinsFx.splice(i, 1);
       }
-      for (let i = state.popups.length - 1; i >= 0; i--) {
-        const pop = state.popups[i];
-        pop.y -= 44 * dt; pop.life -= dt;
-        if (pop.life <= 0) state.popups.splice(i, 1);
+      for (let i = game.popups.length - 1; i >= 0; i--) {
+        const p = game.popups[i];
+        p.y -= 42 * dt; p.life -= dt;
+        if (p.life <= 0) game.popups.splice(i, 1);
       }
-    }
-
-    function drawBarrel(br) {
-      ctx.save();
-      ctx.translate(br.x, br.y);
-      ctx.fillStyle = "#7c2d12";
-      ctx.beginPath(); ctx.roundRect(-24, -26, 48, 52, 10); ctx.fill();
-      ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 3;
-      ctx.strokeRect(-23, -16, 46, 7); ctx.strokeRect(-23, 9, 46, 7);
-      // Иконка содержимого на бочке
-      ctx.fillStyle = br.kind === "heavy" ? "#fb923c" : br.kind === "rifle" ? "#a3e635" : "#facc15";
-      ctx.font = "900 13px system-ui, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(br.kind === "heavy" ? "MG" : br.kind === "rifle" ? "AR" : "🪙", 0, 4);
-      ctx.fillStyle = "#fff";
-      ctx.font = "800 12px system-ui, sans-serif";
-      ctx.fillText(String(Math.max(0, Math.ceil(br.hp))), 0, -34);
-      ctx.restore();
-    }
-
-    function drawZombie(z) {
-      ctx.save();
-      ctx.translate(z.x, z.y);
-      const sway = Math.sin(z.phase) * 4;
-      // Руки
-      ctx.strokeStyle = "#4d7c0f"; ctx.lineWidth = 5; ctx.lineCap = "round";
-      ctx.beginPath(); ctx.moveTo(-11, -2); ctx.lineTo(-17 + sway, 10); ctx.moveTo(11, -2); ctx.lineTo(17 - sway, 10); ctx.stroke();
-      // Торс
-      ctx.fillStyle = "#365314";
-      ctx.beginPath(); ctx.roundRect(-11, -4, 22, 18, 6); ctx.fill();
-      // Голова
-      ctx.fillStyle = "#65a30d";
-      ctx.beginPath(); ctx.arc(0, -11, 9, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-    }
-
-    function drawBoss(boss) {
-      ctx.save();
-      ctx.translate(boss.x, boss.y);
-      // Плечи / броня
-      ctx.fillStyle = "#7f1d1d";
-      ctx.beginPath(); ctx.roundRect(-48, -24, 96, 56, 18); ctx.fill();
-      ctx.strokeStyle = "#fca5a5"; ctx.lineWidth = 3; ctx.stroke();
-      // Голова и рога
-      ctx.fillStyle = "#991b1b";
-      ctx.beginPath(); ctx.arc(0, -30, 24, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#fef08a";
-      ctx.beginPath(); ctx.moveTo(-22, -40); ctx.lineTo(-34, -62); ctx.lineTo(-10, -48); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(22, -40); ctx.lineTo(34, -62); ctx.lineTo(10, -48); ctx.fill();
-      // HP бар босса
-      const bw = 128;
-      ctx.fillStyle = "rgba(0,0,0,0.72)";
-      ctx.fillRect(-bw / 2, -78, bw, 11);
-      ctx.fillStyle = "#ef4444";
-      ctx.fillRect(-bw / 2, -78, bw * Math.max(0, boss.hp / boss.maxHp), 11);
-      ctx.fillStyle = "#fff";
-      ctx.font = "800 10px system-ui, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(`БОСС ${Math.max(0, Math.ceil(boss.hp))}`, 0, -69);
-      ctx.restore();
-    }
-
-    function drawSoldier(x, y, tier) {
-      ctx.save();
-      ctx.translate(x, y);
-      // Ствол
-      ctx.fillStyle = tier === 3 ? "#fb923c" : "#cbd5e1";
-      ctx.fillRect(-2.5, -24, 5, 14);
-      // Корпус
-      ctx.fillStyle = "#1d4ed8";
-      ctx.beginPath(); ctx.roundRect(-8, -10, 16, 14, 4); ctx.fill();
-      // Каска
-      ctx.fillStyle = "#3b82f6";
-      ctx.beginPath(); ctx.arc(0, -12, 7.5, Math.PI, 0); ctx.fill();
-      ctx.restore();
     }
 
     function draw() {
-      const b = bridgeBounds();
-      const playerY = H - 134;
-      const px = b.left + state.playerX * b.width;
+      const horizonY = H * 0.24;
+      // Небо / пустыня в стиле 1-го скриншота
+      const sky = ctx.createLinearGradient(0, 0, 0, horizonY);
+      sky.addColorStop(0, "#f59e0b");
+      sky.addColorStop(1, "#fde68a");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, horizonY);
 
-      ctx.save();
-      if (state.shake > 0) {
-        ctx.translate((Math.random() - 0.5) * state.shake, (Math.random() - 0.5) * state.shake);
+      ctx.fillStyle = "#eab308";
+      ctx.fillRect(0, horizonY, W, H - horizonY);
+
+      // Дорога в перспективе
+      const pTop = project(0.5, 780);
+      const pBot = project(0.5, -140);
+      const topW = W * 0.36;
+      const botW = W * 0.92;
+      ctx.fillStyle = "#334155";
+      ctx.beginPath();
+      ctx.moveTo(W * 0.5 - topW / 2, horizonY);
+      ctx.lineTo(W * 0.5 + topW / 2, horizonY);
+      ctx.lineTo(W * 0.5 + botW / 2, H);
+      ctx.lineTo(W * 0.5 - botW / 2, H);
+      ctx.closePath();
+      ctx.fill();
+
+      // Двойная жёлтая разметка (движется вместе с картой)
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = 3;
+      for (let i = 0; i < 10; i++) {
+        const d = 760 - ((i * 80 + game.roadOffset) % 800);
+        const a = project(0.5, d);
+        const b = project(0.5, d - 36);
+        ctx.beginPath(); ctx.moveTo(a.x - 4 * a.scale, a.y); ctx.lineTo(b.x - 4 * b.scale, b.y); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(a.x + 4 * a.scale, a.y); ctx.lineTo(b.x + 4 * b.scale, b.y); ctx.stroke();
       }
 
-      ctx.fillStyle = "#081c2c";
-      ctx.fillRect(0, 0, W, H);
+      // Сущности по глубине (от дальних к ближним)
+      const visible = game.entities
+        .filter((e) => e.hp === undefined || e.hp > 0)
+        .map((e) => ({ e, rel: e.dist - (e.advance || 0) - game.scroll }))
+        .filter((item) => item.rel > -80 && item.rel < 760)
+        .sort((a, b) => b.rel - a.rel);
 
-      ctx.fillStyle = "#2b3240";
-      ctx.fillRect(b.left, 0, b.width, H);
-      ctx.fillStyle = "#525d73";
-      ctx.fillRect(b.left - 7, 0, 7, H);
-      ctx.fillRect(b.right, 0, 7, H);
-      ctx.fillStyle = "#171c26";
-      ctx.fillRect(b.left + b.width / 2 - 3, 0, 6, H);
-
-      for (const g of state.gates) {
-        for (const s of [g.left, g.right]) {
-          ctx.fillStyle = s.good ? "rgba(34,197,94,0.34)" : "rgba(239,68,68,0.34)";
-          ctx.fillRect(s.x + 3, g.y, s.w - 6, g.h);
-          ctx.strokeStyle = s.good ? "#84cc16" : "#f87171";
-          ctx.lineWidth = 2.5;
-          ctx.strokeRect(s.x + 3, g.y, s.w - 6, g.h);
+      for (const { e, rel } of visible) {
+        if (e.type === "gate") {
+          const p = project(0.5, rel);
+          const gw = W * 0.34 * p.scale;
+          const gh = 54 * p.scale;
+          drawGateHalf(p.x - gw, p.y - gh, gw, gh, e.left);
+          drawGateHalf(p.x, p.y - gh, gw, gh, e.right);
+        } else if (e.type === "barrel") {
+          const p = project(e.lane, rel);
+          const r = 24 * p.scale;
+          ctx.fillStyle = "#1e293b";
+          ctx.beginPath(); ctx.roundRect(p.x - r, p.y - r * 1.1, r * 2, r * 2.1, 8 * p.scale); ctx.fill();
+          ctx.strokeStyle = e.reward === "gem" ? "#f472b6" : "#facc15";
+          ctx.lineWidth = 2.5 * p.scale; ctx.stroke();
           ctx.fillStyle = "#fff";
-          ctx.font = "900 22px system-ui, sans-serif";
-          ctx.textAlign = "center"; ctx.textBaseline = "middle";
-          ctx.fillText(s.label, s.x + s.w / 2, g.y + g.h / 2);
+          ctx.font = `900 ${Math.max(10, Math.round(13 * p.scale))}px system-ui`;
+          ctx.textAlign = "center";
+          ctx.fillText(String(Math.ceil(e.hp)), p.x, p.y + 4 * p.scale);
+        } else if (e.type === "zombie") {
+          const p = project(e.lane, rel);
+          const s = p.scale;
+          // Тело зомби (рубашка/галстук как на референсе)
+          ctx.fillStyle = "#e2e8f0";
+          ctx.fillRect(p.x - 9 * s, p.y - 16 * s, 18 * s, 16 * s);
+          ctx.fillStyle = "#dc2626";
+          ctx.fillRect(p.x - 2 * s, p.y - 16 * s, 4 * s, 12 * s);
+          // Голова
+          ctx.fillStyle = "#65a30d";
+          ctx.beginPath(); ctx.arc(p.x, p.y - 24 * s, 9 * s, 0, Math.PI * 2); ctx.fill();
+          if (e.isCone) {
+            ctx.fillStyle = "#f97316";
+            ctx.beginPath(); ctx.moveTo(p.x - 10 * s, p.y - 26 * s); ctx.lineTo(p.x, p.y - 46 * s); ctx.lineTo(p.x + 10 * s, p.y - 26 * s); ctx.fill();
+          }
+        } else if (e.type === "boss") {
+          const p = project(e.lane, rel);
+          const s = Math.max(0.55, p.scale * 1.45);
+          ctx.fillStyle = "#991b1b";
+          ctx.beginPath(); ctx.roundRect(p.x - 44 * s, p.y - 68 * s, 88 * s, 68 * s, 16 * s); ctx.fill();
+          ctx.fillStyle = "#4d7c0f";
+          ctx.beginPath(); ctx.arc(p.x, p.y - 82 * s, 24 * s, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "rgba(0,0,0,0.7)";
+          ctx.fillRect(p.x - 56 * s, p.y - 118 * s, 112 * s, 10 * s);
+          ctx.fillStyle = "#ef4444";
+          ctx.fillRect(p.x - 56 * s, p.y - 118 * s, 112 * s * Math.max(0, e.hp / e.maxHp), 10 * s);
         }
       }
 
-      for (const br of state.barrels) drawBarrel(br);
-      for (const z of state.zombies) drawZombie(z);
-      if (state.boss) drawBoss(state.boss);
-
-      for (const c of state.coinDrops) {
-        ctx.fillStyle = "#facc15";
-        ctx.beginPath(); ctx.arc(c.x, c.y, 7, 0, Math.PI * 2); ctx.fill();
+      // Пули
+      for (const b of game.bullets) {
+        const p = project(b.lane, b.dist - game.scroll);
+        ctx.fillStyle = "#fde047";
+        ctx.fillRect(p.x - 2, p.y - 10, 4, 12);
       }
 
-      for (const bl of state.bullets) {
-        ctx.fillStyle = bl.color;
-        ctx.fillRect(bl.x - 2.5, bl.y - 12, 5, 16);
-      }
-
-      // Отряд бойцов с видимым количеством
-      const count = Math.max(1, Math.floor(state.squad));
-      const shown = Math.min(28, count);
+      // Отряд бойцов
+      const pp = project(game.playerX, 0);
+      const count = Math.max(0, Math.floor(game.squadCount));
+      const shown = Math.min(18, count);
       for (let i = 0; i < shown; i++) {
         const a = i * 2.39996;
-        const r = i === 0 ? 0 : Math.min(54, 8.5 * Math.sqrt(i));
-        drawSoldier(px + Math.cos(a) * r, playerY + Math.sin(a) * r * 0.55, state.weaponTier);
+        const r = i === 0 ? 0 : Math.min(46, 8.5 * Math.sqrt(i));
+        const sx = pp.x + Math.cos(a) * r;
+        const sy = pp.y + Math.sin(a) * r * 0.45;
+        ctx.fillStyle = "#1e293b";
+        ctx.beginPath(); ctx.roundRect(sx - 8, sy - 18, 16, 18, 4); ctx.fill();
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath(); ctx.arc(sx, sy - 23, 7, 0, Math.PI * 2); ctx.fill();
       }
-      ctx.fillStyle = "#0f172a";
-      ctx.beginPath(); ctx.roundRect(px - 34, playerY + 24, 68, 22, 10); ctx.fill();
-      ctx.strokeStyle = "#60a5fa"; ctx.lineWidth = 1.5; ctx.stroke();
-      ctx.fillStyle = "#eff6ff";
-      ctx.font = "900 13px system-ui, sans-serif";
+
+      ctx.fillStyle = "rgba(15,23,42,0.85)";
+      ctx.beginPath(); ctx.roundRect(pp.x - 32, pp.y + 18, 64, 22, 10); ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.font = "900 13px system-ui";
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText(`×${count}`, px, playerY + 35);
+      ctx.fillText(`×${count}`, pp.x, pp.y + 29);
 
-      for (const p of state.particles) {
-        ctx.globalAlpha = Math.max(0, p.life * 1.6);
-        ctx.fillStyle = p.color;
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      for (const c of game.coinsFx) {
+        ctx.fillStyle = "#fde047";
+        ctx.font = "900 15px system-ui";
+        ctx.textAlign = "center";
+        ctx.fillText(c.text, c.x, c.y);
       }
-      ctx.globalAlpha = 1;
-
-      for (const pop of state.popups) {
-        ctx.globalAlpha = Math.max(0, pop.life * 1.2);
+      for (const pop of game.popups) {
         ctx.fillStyle = pop.color;
-        ctx.font = "900 16px system-ui, sans-serif";
+        ctx.font = "900 20px system-ui";
         ctx.textAlign = "center";
         ctx.fillText(pop.text, pop.x, pop.y);
       }
-      ctx.globalAlpha = 1;
-      ctx.restore();
+
+      if (game.statusText && !game.running) {
+        ctx.fillStyle = "rgba(15,23,42,0.82)";
+        ctx.beginPath(); ctx.roundRect(W * 0.5 - 120, H * 0.42, 240, 46, 14); ctx.fill();
+        ctx.fillStyle = "#fff";
+        ctx.font = "900 18px system-ui";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(game.statusText, W * 0.5, H * 0.42 + 23);
+      }
     }
 
-    renderUpgrades();
+    function drawGateHalf(x, y, w, h, side) {
+      ctx.fillStyle = side.good ? "rgba(34,197,94,0.45)" : "rgba(239,68,68,0.48)";
+      ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = side.good ? "#4ade80" : "#f87171";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(x, y, w, h);
+      ctx.fillStyle = "#fff";
+      ctx.font = "900 18px system-ui";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(side.label, x + w / 2, y + h / 2);
+    }
+
+    renderDock();
+    updateHud();
     requestAnimationFrame(loop);
   </script>
 </body>
